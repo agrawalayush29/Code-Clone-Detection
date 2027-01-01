@@ -1,41 +1,37 @@
-# Code Clone Detection System
+# Code Clone Detection
 
-A **Code Clone Detection System** designed to identify duplicated or highly similar code segments across source files.  
-This project demonstrates practical application of **software engineering concepts, program analysis, and similarity detection**, making it suitable for academic evaluation and recruiter review.
+Compares two pieces of code in four ways, from exact text to meaning, and returns a similarity score for each plus an overall average.
 
----
+## The four checks
 
-##  Overview
-Code duplication is a common issue in software projects that increases maintenance cost and introduces hidden bugs.  
-This system automatically analyzes source code files and detects **exact and near-duplicate code clones**, helping improve code quality and detect plagiarism.
+| Clone type | What it catches | Method |
+| --- | --- | --- |
+| Type 1 | Copies that differ only in comments or spacing | Text comparison after cleanup |
+| Type 2 | Copies with renamed variables | Token comparison with identifiers normalized |
+| Type 3 | Copies with a similar structure | Sequence of control-flow keywords and brackets |
+| Type 4 | Different code with a similar meaning | CodeBERT embeddings and cosine similarity |
 
----
+If PyTorch and Transformers are not installed, the Type 4 score falls back to 90% of the Type 2 score.
 
-##  Key Highlights
-- Detects **exact and near-miss code clones**
-- Handles multiple source files efficiently
-- Language-independent design (easily extendable)
-- Lightweight and scalable approach
-- Practical use case in **plagiarism detection & code review**
+## Run it
 
----
+```bash
+pip install -r requirements.txt
+pip install -r requirements-semantic.txt   # enables CodeBERT; downloads the model on first use
+python server.py
+```
 
-##  Approach
-1. Source code ingestion  
-2. Preprocessing (normalization & cleanup)  
-3. Tokenization / line-based analysis  
-4. Similarity computation  
-5. Clone classification and reporting  
+Then open `index.html` in a browser, paste two snippets, and compare them.
 
----
+## API
 
-##  Tech Stack
-- **Language:** Python  
-- **Core Libraries:**  
-  - `difflib`  
-  - `os`  
-  - `tokenize` (if applicable)  
-- **Platform:** GitHub  
-- **Environment:** Windows / Linux  
+`POST /analyze` takes `{"code1": "...", "code2": "..."}` and returns `type1` to `type4`, `overall`, and the time each check took.
 
----
+## Limitations
+
+- Comment removal handles C-style comments only.
+- Type 3 uses keyword and bracket patterns rather than a full syntax tree.
+
+## Related paper
+
+*Hybrid Code Clone Detection Using Multi-Technique Analysis*, by Asmita Yadav, Ayush Gupta, Ayush Agrawal, and Suyash Vishnoi. Presented at the 18th International Conference on Contemporary Computing (IC3 2026). Publication pending.
